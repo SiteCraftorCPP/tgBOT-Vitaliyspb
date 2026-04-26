@@ -9,8 +9,8 @@ User=__DEPLOY_USER__
 Group=__DEPLOY_GROUP__
 WorkingDirectory=__APP_DIR__
 Environment=PYTHONUNBUFFERED=1
-# Переменные BOT_TOKEN, DATABASE_URL и т.д. — в .env в корне проекта (формат KEY=VALUE)
-EnvironmentFile=__APP_DIR__/.env
+# Явный корень деплоя — .env и SQLite читаются отсюда (важно после pip install в venv)
+Environment=APP_ROOT=__APP_DIR__
 ExecStart=__APP_DIR__/.venv/bin/python -m app.main
 Restart=always
 RestartSec=5

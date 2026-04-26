@@ -1,15 +1,35 @@
+import os
 from functools import lru_cache
 from pathlib import Path
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-_PROJECT_ROOT = Path(__file__).resolve().parent.parent
-_ENV_FILE = _PROJECT_ROOT / ".env"
+
+def resolve_project_root() -> Path:
+    """Где лежит .env и bot.db: APP_ROOT, иначе каталог с pyproject.toml.
+
+    После «pip install .» без editable пакет оказывается в site-packages — parent.parent
+    это не каталог деплоя. systemd задаёт WorkingDirectory; тогда находим корень по cwd.
+    """
+    explicit = (os.environ.get("APP_ROOT") or "").strip()
+    if explicit:
+        return Path(explicit).resolve()
+    pkg_parent = Path(__file__).resolve().parent.parent
+    if (pkg_parent / "pyproject.toml").is_file():
+        return pkg_parent
+    cwd = Path.cwd()
+    if (cwd / "pyproject.toml").is_file():
+        return cwd.resolve()
+    return pkg_parent
+
+
+PROJECT_ROOT = resolve_project_root()
+_ENV_FILE = PROJECT_ROOT / ".env"
 
 
 class Settings(BaseSettings):
-    # .env всегда из корня проекта (не зависит от текущей папки в консоли)
+    # .env: PROJECT_ROOT/.env (APP_ROOT, pyproject рядом с пакетом или cwd при systemd)
     model_config = SettingsConfigDict(env_file=str(_ENV_FILE), env_file_encoding="utf-8", extra="ignore")
 
     bot_token: str = Field(default="", alias="BOT_TOKEN")

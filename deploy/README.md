@@ -85,4 +85,6 @@ sudo systemctl start tg-bot-vitaliyspb.service
 
 ## 6. Файл `.env` и systemd
 
-`EnvironmentFile` читает строки вида `KEY=value`. Не используйте `export`. Комментарии — строки с `#`.
+Бот сам читает **`APP_ROOT/.env`** (в unit задано `Environment=APP_ROOT=...` и `WorkingDirectory=...`). Так после `pip install .` конфиг не ищется внутри `site-packages`.
+
+Переменные — обычный `.env`: `KEY=value`, без `export`. При обновлении unit с репозитория выполните `sudo systemctl daemon-reload && sudo systemctl restart tg-bot-vitaliyspb.service`.

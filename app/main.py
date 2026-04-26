@@ -13,7 +13,7 @@ from aiogram.dispatcher.middlewares.base import BaseMiddleware
 from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram.exceptions import TelegramNetworkError
 
-from app.config import get_settings
+from app.config import PROJECT_ROOT, get_settings
 from app.database import engine, sessionmaker
 from app.handlers import admin_router, common_router, conversations_router, user_router
 from app.models import Base
@@ -123,8 +123,7 @@ async def main() -> None:
 
 
 def _log_file_full_path(name: str) -> str:
-    root = Path(__file__).resolve().parent.parent
-    return str((root / name.strip()).resolve())
+    return str((PROJECT_ROOT / name.strip()).resolve())
 
 
 def run() -> None:
@@ -138,7 +137,7 @@ def run() -> None:
     root.handlers.clear()
     root.addHandler(sh)
     if settings.log_file.strip():
-        path = Path(__file__).resolve().parent.parent / settings.log_file.strip()
+        path = PROJECT_ROOT / settings.log_file.strip()
         fh = logging.FileHandler(path, encoding="utf-8")
         fh.setFormatter(fmt)
         root.addHandler(fh)
