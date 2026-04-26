@@ -1,0 +1,22 @@
+[Unit]
+Description=Telegram pool bot (tgBOT-Vitaliyspb)
+Documentation=https://github.com/SiteCraftorCPP/tgBOT-Vitaliyspb
+After=network.target
+
+[Service]
+Type=simple
+User=__DEPLOY_USER__
+Group=__DEPLOY_GROUP__
+WorkingDirectory=__APP_DIR__
+Environment=PYTHONUNBUFFERED=1
+# Переменные BOT_TOKEN, DATABASE_URL и т.д. — в .env в корне проекта (формат KEY=VALUE)
+EnvironmentFile=__APP_DIR__/.env
+ExecStart=__APP_DIR__/.venv/bin/python -m app.main
+Restart=always
+RestartSec=5
+
+# Не пересекается с другими сервисами: свой каталог, свой venv, своё имя unit-файла
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target
